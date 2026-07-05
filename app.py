@@ -31,7 +31,7 @@ with app.app_context():
 # home page route
 @app.route("/")
 def home():
-    return "Home Page Working"
+    return redirect("/login")
 
 # Register page Route
 @app.route("/register", methods=["GET", "POST"])
