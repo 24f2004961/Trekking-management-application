@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Trek</title>
+</head>
+<body>
+    <h1>Edit Trek</h1>
+    <form method="POST">
+        <label>Trek Name:</label>
+        <input type="text" name="trek_name" value="{{ trek.trek_name }}">
+        <br><br>
+        <label>Location:</label>
+        <input type="text" name="location" value="{{ trek.location }}">
+        <br><br>
+        <label>Difficulty:</label>
+        <input type="text" name="difficulty" value="{{ trek.difficulty }}">
+        <br><br>
+        <label>Duration Days:</label>
+        <input type="number" name="duration_days" value="{{ trek.duration_days }}">
+        <br><br>
+        <label>Price:</label>
+        <input type="number" name="price" value="{{ trek.price }}">
+        <br><br>
+        <label>Total Slots:</label>
+        <input type="number" name="total_slots" value="{{ trek.total_slots }}">
+        <br><br>
+        <label>Description:</label>
+        <textarea name="description">
+{{ trek.description }}
+        </textarea>
+        <br><br>
+        <button type="submit">
+            Update Trek
+        </button>
+
+    </form>
+</body>
+</html>

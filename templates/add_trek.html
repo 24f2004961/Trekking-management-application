@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>add_trek</title>
+</head>
+<body>
+
+    <h1>Add Trek</h1>
+
+    <form method="POST">
+
+        <label>Trek Name:</label>
+        <input type="text" name="trek_name">
+
+        <br><br>
+
+        <label>Location:</label>
+        <input type="text" name="location">
+
+        <br><br>
+
+        <label>Difficulty:</label>
+        <select name="difficulty">
+
+            <option value="Easy">Easy</option>
+
+            <option value="Moderate">Moderate</option>
+
+            <option value="Hard">Hard</option>
+
+        </select>
+
+        <br><br>
+
+        <label>Duration Days:</label>
+        <input type="number" name="duration_days">
+
+        <br><br>
+
+        <label>Price:</label>
+        <input type="number" name="price">
+
+        <br><br>
+
+        <label>Total Slots:</label>
+        <input type="number" name="total_slots">
+
+        <br><br>
+
+        <label>Start Date:</label>
+        <input type="date" name="start_date">
+
+        <br><br>
+
+        <label>End Date:</label>
+        <input type="date" name="end_date">
+
+        <br><br>
+
+        <label>Description:</label>
+
+        <textarea name="description"></textarea>
+
+        <br><br>
+
+        <button type="submit">
+            Add Trek
+        </button>
+
+    </form>
+
+</body>
+</html>
