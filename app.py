@@ -1,0 +1,240 @@
+from flask import Flask, render_template, request, redirect, session
+
+from models import db, User, Trek, Booking
+
+from datetime import datetime
+
+
+# Create Flask App
+app = Flask(__name__)
+
+# Secret key to run Flask session
+app.secret_key = "mysecretkey"
+
+
+# Database Configuration
+app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///trek.db'
+
+app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
+
+app.config['SECRET_KEY'] = 'your_secret_key'
+
+
+# Connect Database To Flask
+db.init_app(app)
+
+
+# Create Tables Automatically
+with app.app_context():
+    db.create_all()
+
+# home page route
+@app.route("/")
+def home():
+    return "Home Page Working"
+
+# Register page Route
+@app.route("/register", methods=["GET", "POST"])
+def register():
+
+    if request.method == "POST":
+
+        name = request.form["name"]
+
+        phone = request.form["phone"]
+
+        email = request.form["email"]
+
+        password = request.form["password"]
+
+
+        new_user = User(
+            name=name,
+            phone=phone,
+            email=email,
+            password=password,
+            role="trekker"
+        )
+
+        db.session.add(new_user)
+
+        db.session.commit()
+
+        return "User Registered Successfully"
+    return render_template("register.html")
+
+# Login page route
+@app.route("/login", methods=["GET", "POST"])
+def login():
+
+    if request.method == "POST":
+
+        email = request.form["email"]
+
+        password = request.form["password"]
+
+        user = User.query.filter_by(
+            email=email,
+            password=password
+        ).first()
+
+        if user:
+
+            session["user_id"] = user.user_id
+
+            session["name"] = user.name
+
+            session["role"] = user.role
+
+            return redirect("/dashboard")
+
+        else:
+
+            return "Invalid Email or Password"
+
+    return render_template("login.html")
+
+# Dashboard Route
+@app.route("/dashboard")
+def dashboard():
+
+    if "user_id" not in session:
+
+        return redirect("/login")
+
+    role = session["role"]
+
+    if role == "admin":
+
+        return render_template(
+            "admin_dashboard.html",
+            name=session["name"]
+        )
+
+    elif role == "staff":
+
+        return render_template(
+            "staff_dashboard.html",
+            name=session["name"]
+        )
+
+    else:
+
+        return render_template(
+            "trekker_dashboard.html",
+            name=session["name"]
+        )
+    
+# Logout route
+@app.route("/logout")
+def logout():
+
+    session.clear()
+
+    return redirect("/login")
+
+# add trek route
+@app.route("/add_trek", methods=["GET", "POST"])
+def add_trek():
+
+    if "user_id" not in session:
+
+        return redirect("/login")
+
+    if session["role"] != "admin":
+
+        return "Access Denied"
+
+    if request.method == "POST":
+
+        trek = Trek(
+
+            trek_name=request.form["trek_name"],
+
+            location=request.form["location"],
+
+            difficulty=request.form["difficulty"],
+
+            duration_days=int(request.form["duration_days"]),
+
+            price=float(request.form["price"]),
+
+            total_slots=int(request.form["total_slots"]),
+
+            available_slots=int(request.form["total_slots"]),
+
+            start_date = datetime.strptime(
+                request.form["start_date"],
+                "%Y-%m-%d"
+            ).date(),
+
+            end_date = datetime.strptime(
+                request.form["end_date"],
+                "%Y-%m-%d"
+            ).date(),
+
+            description=request.form["description"]
+
+        )
+
+        db.session.add(trek)
+
+        db.session.commit()
+
+        return "Trek Added Successfully"
+
+    return render_template("add_trek.html")
+
+# To view all treks
+@app.route("/treks")
+def view_treks():
+    if "user_id" not in session:
+        return redirect("/login")
+    treks = Trek.query.all()
+    return render_template(
+        "view_treks.html",
+        treks=treks
+    )
+    
+# route to delete trek
+@app.route("/delete_trek/<int:trek_id>")
+def delete_trek(trek_id):
+    if "user_id" not in session:
+        return redirect("/login")
+    if session["role"] != "admin":
+        return "Access Denied"
+    trek = Trek.query.get(trek_id)
+    if trek:
+        db.session.delete(trek)
+        db.session.commit()
+    return redirect("/treks")
+
+# Route to edit Treks
+@app.route("/edit_trek/<int:trek_id>", methods=["GET", "POST"])
+def edit_trek(trek_id):
+    if "user_id" not in session:
+        return redirect("/login")
+    if session["role"] != "admin":
+        return "Access Denied"
+    trek = Trek.query.get(trek_id)
+    if request.method == "POST":
+        trek.trek_name = request.form["trek_name"]
+        trek.location = request.form["location"]
+        trek.difficulty = request.form["difficulty"]
+        trek.duration_days = request.form["duration_days"]
+        trek.price = request.form["price"]
+        trek.total_slots = request.form["total_slots"]
+        trek.description = request.form["description"]
+        db.session.commit()
+        return redirect("/treks")
+    return render_template(
+        "edit_trek.html",
+        trek=trek
+    )
+
+# Run Flask App
+if __name__ == '__main__':
+    app.run(debug=True)
+# Starts Flask server
+
+
