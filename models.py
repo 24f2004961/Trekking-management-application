@@ -46,6 +46,12 @@ class User(db.Model):
         default="active"
     )
 
+    bookings = db.relationship(
+    "Booking",
+    backref="user",
+    lazy=True
+    )
+
 
 # =========================
 # TREKS TABLE
@@ -109,6 +115,11 @@ class Trek(db.Model):
     staff_id = db.Column(
         db.Integer,
         db.ForeignKey("users.user_id")
+    )
+    bookings = db.relationship(
+    "Booking",
+    backref="trek",
+    lazy=True
     )
 
 

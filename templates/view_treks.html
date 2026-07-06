@@ -31,13 +31,19 @@
         <p>Description: {{ trek.description }}</p>
 
         <a href="/edit_trek/{{ trek.trek_id }}">
-            Edit Trek
+        Edit Trek
         </a>
 
         <br><br>
 
         <a href="/delete_trek/{{ trek.trek_id}}">
         Delete Trek
+        </a>
+
+        <br><br>
+        
+        <a href="/book_trek/{{ trek.trek_id }}">
+        Book Trek
         </a>
 
     {% endfor %}

@@ -232,6 +232,50 @@ def edit_trek(trek_id):
         trek=trek
     )
 
+# Route for booking the Trek
+@app.route("/book_trek/<int:trek_id>", methods=["GET"])
+def book_trek(trek_id):
+    if "user_id" not in session:
+        return redirect("/login")
+    trek = Trek.query.get(trek_id)
+    if not trek:
+        return "Trek Not Found"
+    if trek.available_slots <= 0:
+        return "No Slots Available"
+    existing_booking = Booking.query.filter_by(
+    user_id=session["user_id"],
+    trek_id=trek_id
+    ).first()
+    if existing_booking:
+        return "You Already Booked This Trek"
+    if session["role"] != "trekker":
+        return "Only Trekkers Can Book Treks"
+    booking = Booking(
+        user_id=session["user_id"],
+        trek_id=trek.trek_id,
+        booking_date=datetime.now(),
+        seats_booked=1,
+        booking_status="Confirmed",
+        payment_status="Pending"
+    )
+    trek.available_slots -= 1
+    db.session.add(booking)
+    db.session.commit()
+    return "Trek Booked Successfully"
+
+# Routes to show bookings of the Users
+@app.route("/my_bookings")
+def my_bookings():
+    if "user_id" not in session:
+        return redirect("/login")
+    bookings = Booking.query.filter_by(
+        user_id=session["user_id"]
+    ).all()
+    return render_template(
+        "my_bookings.html",
+        bookings=bookings
+    )
+
 # Run Flask App
 if __name__ == '__main__':
     app.run(debug=True)

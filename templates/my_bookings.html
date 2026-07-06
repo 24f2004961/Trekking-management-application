@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My bookings</title>
+</head>
+<body>
+    <h1>My Bookings</h1>
+
+    {% for booking in bookings %}
+
+        <hr>
+
+        <h2>{{ booking.trek.trek_name }}</h2>
+
+        <p>Location: {{ booking.trek.location }}</p>
+
+        <p>Booking Date: {{ booking.booking_date }}</p>
+
+        <p>Status: {{ booking.booking_status }}</p>
+
+        <p>Payment: {{ booking.payment_status }}</p>
+
+    {% endfor %}
+</body>
+</html>
