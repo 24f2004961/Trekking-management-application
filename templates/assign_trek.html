@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Assign Trek</title>
+</head>
+<body>
+    <h1>Assign Trek To Staff</h1>
+    <form method="POST">
+        <label>Select Trek:</label>
+        <select name="trek_id">
+            {% for trek in treks %}
+                <option value="{{ trek.trek_id }}">
+                    {{ trek.trek_name }}
+                </option>
+            {% endfor %}
+        </select>
+        <br><br>
+        <label>Select Staff:</label>
+        <select name="staff_id">
+            {% for staff in staff_members %}
+                <option value="{{ staff.user_id }}">
+                    {{ staff.name }}
+                </option>
+            {% endfor %}
+        </select>
+        <br><br>
+        <button type="submit">
+            Assign Trek
+        </button>
+    </form>
+</body>
+</html>

@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>All Bookings</title>
+</head>
+<body>
+    <h1>All Bookings</h1>
+    {% for booking in bookings %}
+        <hr>
+        <h2>{{ booking.user.name }}</h2>
+        <p>Trek: {{ booking.trek.trek_name }}</p>
+        <p>Booking Date: {{ booking.booking_date.strftime('%d-%m-%Y') }}</p>
+        <p>Status: {{ booking.booking_status }}</p>
+        <p>Payment: {{ booking.payment_status }}</p>
+    {% endfor %}
+</body>
+</html>

@@ -4,7 +4,6 @@ from models import db, User, Trek, Booking
 
 from datetime import datetime
 
-
 # Create Flask App
 app = Flask(__name__)
 
@@ -273,6 +272,84 @@ def my_bookings():
     ).all()
     return render_template(
         "my_bookings.html",
+        bookings=bookings
+    )
+
+# Route to assign trek to Staff 
+@app.route("/assign_trek", methods=["GET", "POST"])
+def assign_trek():
+    if "user_id" not in session:
+        return redirect("/login")
+    if session["role"] != "admin":
+        return "Access Denied"
+    treks = Trek.query.all()
+    staff_members = User.query.filter_by(
+        role="staff"
+    ).all()
+    if request.method == "POST":
+        trek_id = request.form["trek_id"]
+        staff_id = request.form["staff_id"]
+        trek = Trek.query.get(trek_id)
+        trek.staff_id = staff_id
+        db.session.commit()
+        return "Trek Assigned Successfully"
+    return render_template(
+        "assign_trek.html",
+        treks=treks,
+        staff_members=staff_members
+    )
+
+# Route for staffs to see their assigned tasks.
+@app.route("/assigned_treks")
+def assigned_treks():
+    if "user_id" not in session:
+        return redirect("/login")
+    if session["role"] != "staff":
+        return "Access Denied"
+    treks = Trek.query.filter_by(
+        staff_id=session["user_id"]
+    ).all()
+    return render_template(
+        "assigned_treks.html",
+        treks=treks
+    ) 
+
+# Route to view all users.
+@app.route("/view_users")
+def view_users():
+    if "user_id" not in session:
+        return redirect("/login")
+    if session["role"] != "admin":
+        return "Access Denied"
+    users = User.query.all()
+    return render_template(
+        "view_users.html",
+        users=users
+    )
+# Routes to view all staff membersand their status
+@app.route("/view_staff")
+def view_staff():
+    if "user_id" not in session:
+        return redirect("/login")
+    if session["role"] != "admin":
+        return "Access Denied"
+    staff_members = User.query.filter_by(
+        role="staff"
+    ).all()
+    return render_template(
+        "view_staff.html",
+        staff_members=staff_members
+    )
+# Route to view Done till now by the users.
+@app.route("/all_bookings")
+def all_bookings():
+    if "user_id" not in session:
+        return redirect("/login")
+    if session["role"] != "admin":
+        return "Access Denied"
+    bookings = Booking.query.all()
+    return render_template(
+        "view_bookings.html",
         bookings=bookings
     )
 
