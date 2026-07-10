@@ -22,6 +22,14 @@
 
         <p>Payment: {{ booking.payment_status }}</p>
 
+        <br><br>
+
+        <a href="/cancel_booking/{{ booking.booking_id }}"
+        onclick="return confirm('Are you sure you want to cancel this booking?')">
+            Cancel Booking
+        </a>
+        <hr>
+
     {% endfor %}
 </body>
 </html>

@@ -7,10 +7,6 @@ from datetime import datetime
 # Create Flask App
 app = Flask(__name__)
 
-# Secret key to run Flask session
-app.secret_key = "mysecretkey"
-
-
 # Database Configuration
 app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///trek.db'
 
@@ -39,27 +35,38 @@ def register():
     if request.method == "POST":
 
         name = request.form["name"]
-
         phone = request.form["phone"]
-
         email = request.form["email"]
-
         password = request.form["password"]
+        role = request.form["role"]
 
+        # Checking if email already exists.
+        existing_user = User.query.filter_by(email=email).first()
+
+        if existing_user:
+            return "Email already registered."
+
+        status = "active"
+
+        if role == "staff":
+            status = "pending"
 
         new_user = User(
             name=name,
             phone=phone,
             email=email,
             password=password,
-            role="trekker"
+            role=role,
+            status=status
         )
 
         db.session.add(new_user)
-
         db.session.commit()
 
+        if role == "staff":
+            return "Registration successful. Please wait for admin approval."
         return "User Registered Successfully"
+
     return render_template("register.html")
 
 # Login page route
@@ -79,6 +86,9 @@ def login():
 
         if user:
 
+            if user.status != "active":
+                return "Your account is waiting for admin approval."
+
             session["user_id"] = user.user_id
 
             session["name"] = user.name
@@ -93,6 +103,68 @@ def login():
 
     return render_template("login.html")
 
+# Route for editing Profile
+@app.route("/profile", methods=["GET", "POST"])
+def profile():
+    if "user_id" not in session:
+        return redirect("/login")
+    user = db.session.get(User, session["user_id"])
+    if request.method == "POST":
+        new_email = request.form["email"]
+        # Check if another user already has this email
+        existing_user = User.query.filter_by(email=new_email).first()
+        if existing_user and existing_user.user_id != user.user_id:
+            return "Email already exists."
+        user.name = request.form["name"]
+        user.phone = request.form["phone"]
+        user.email = new_email
+        db.session.commit()
+        # Update session if name changed
+        session["name"] = user.name
+        return redirect("/dashboard")
+    return render_template(
+        "profile.html",
+        user=user
+    )
+
+# Route for staff approval
+@app.route("/pending_staff")
+def pending_staff():
+
+    if "user_id" not in session:
+        return redirect("/login")
+
+    if session["role"] != "admin":
+        return "Access Denied"
+
+    staff_members = User.query.filter_by(
+        role="staff",
+        status="pending"
+    ).all()
+
+    return render_template(
+        "pending_staff.html",
+        staff_members=staff_members
+    )
+
+# Approval Route
+@app.route("/approve_staff/<int:user_id>")
+def approve_staff(user_id):
+
+    if "user_id" not in session:
+        return redirect("/login")
+
+    if session["role"] != "admin":
+        return "Access Denied"
+
+    staff = User.query.get(user_id)
+
+    if staff and staff.role == "staff":
+        staff.status = "active"
+        db.session.commit()
+
+    return redirect("/pending_staff")
+
 # Dashboard Route
 @app.route("/dashboard")
 def dashboard():
@@ -105,9 +177,33 @@ def dashboard():
 
     if role == "admin":
 
+        total_users = User.query.count()
+
+        total_admins = User.query.filter_by(role="admin").count()
+
+        total_staff = User.query.filter_by(role="staff").count()
+
+        total_trekkers = User.query.filter_by(role="trekker").count()
+
+        pending_staff = User.query.filter_by(
+            role="staff",
+            status="pending"
+        ).count()
+
+        total_treks = Trek.query.count()
+
+        total_bookings = Booking.query.count()
+
         return render_template(
             "admin_dashboard.html",
-            name=session["name"]
+            name=session["name"],
+            total_users=total_users,
+            total_admins=total_admins,
+            total_staff=total_staff,
+            total_trekkers=total_trekkers,
+            pending_staff=pending_staff,
+            total_treks=total_treks,
+            total_bookings=total_bookings
         )
 
     elif role == "staff":
@@ -262,6 +358,24 @@ def book_trek(trek_id):
     db.session.commit()
     return "Trek Booked Successfully"
 
+# Route for canceling the bookings
+@app.route("/cancel_booking/<int:booking_id>")
+def cancel_booking(booking_id):
+    if "user_id" not in session:
+        return redirect("/login")
+    booking = Booking.query.get(booking_id)
+    if not booking:
+        return "Booking Not Found"
+    # Security check
+    if booking.user_id != session["user_id"]:
+        return "Access Denied"
+    trek = Trek.query.get(booking.trek_id)
+    # Increase available slots
+    booking.booking_status = "Cancelled"
+    trek.available_slots += booking.seats_booked
+    db.session.commit()
+    return redirect("/my_bookings")
+
 # Routes to show bookings of the Users
 @app.route("/my_bookings")
 def my_bookings():
@@ -313,6 +427,46 @@ def assigned_treks():
         "assigned_treks.html",
         treks=treks
     ) 
+
+# Route to view trekkers in a staff
+@app.route("/participants/<int:trek_id>")
+def participants(trek_id):
+    if "user_id" not in session:
+        return redirect("/login")
+    if session["role"] != "staff":
+        return "Access Denied"
+    trek = Trek.query.get(trek_id)
+    # Security check
+    if trek.staff_id != session["user_id"]:
+        return "You are not assigned to this trek."
+    bookings = Booking.query.filter_by(
+        trek_id=trek_id
+    ).all()
+    return render_template(
+        "participants.html",
+        trek=trek,
+        bookings=bookings
+    )
+
+# Route to update trek status.
+@app.route("/update_trek_status/<int:trek_id>", methods=["POST"])
+def update_trek_status(trek_id):
+    if "user_id" not in session:
+        return redirect("/login")
+    if session["role"] != "staff":
+        return "Access Denied"
+    trek = db.session.get(Trek, trek_id)
+    if trek is None:
+        return "Trek not found"
+    if trek.staff_id != session["user_id"]:
+        return "You are not assigned to this trek."
+    # Prevent changing a final state
+    if trek.status in ["completed", "cancelled"]:
+        return "This trek status cannot be changed."
+    new_status = request.form["status"]
+    trek.status = new_status
+    db.session.commit()
+    return redirect("/assigned_treks")
 
 # Route to view all users.
 @app.route("/view_users")

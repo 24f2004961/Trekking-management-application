@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pending Staff</title>
+</head>
+<body>
+    <h1>Pending Staff Approval</h1>
+    {% for staff in staff_members %}
+    <hr>
+    <h3>{{ staff.name }}</h3>
+    <p>Email: {{ staff.email }}</p>
+    <p>Status: {{ staff.status }}</p>
+    <a href="/approve_staff/{{ staff.user_id }}">
+        Approve
+    </a>
+    {% endfor %}
+</body>
+</html>

@@ -3,9 +3,7 @@ from flask_sqlalchemy import SQLAlchemy
 db = SQLAlchemy()
 
 
-# =========================
 # USERS TABLE
-# =========================
 
 class User(db.Model):
 
@@ -53,9 +51,7 @@ class User(db.Model):
     )
 
 
-# =========================
 # TREKS TABLE
-# =========================
 
 class Trek(db.Model):
 
@@ -116,6 +112,7 @@ class Trek(db.Model):
         db.Integer,
         db.ForeignKey("users.user_id")
     )
+    
     bookings = db.relationship(
     "Booking",
     backref="trek",
@@ -123,9 +120,7 @@ class Trek(db.Model):
     )
 
 
-# =========================
 # BOOKINGS TABLE
-# =========================
 
 class Booking(db.Model):
 

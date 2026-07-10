@@ -18,6 +18,35 @@
         <p>Start Date: {{ trek.start_date }}</p>
         <p>End Date: {{ trek.end_date }}</p>
         <p>Description: {{ trek.description }}</p>
+        <br>
+        <a href="/participants/{{ trek.trek_id }}">
+            View Participants
+        </a>
+        <form method="POST" action="/update_trek_status/{{ trek.trek_id }}"
+            onsubmit="return confirm('Are you sure you want to update the trek status?');">
+            <select name="status">
+                <option value="open"
+                    {% if trek.status == "open" %}selected{% endif %}
+                    {% if trek.status == "completed" or trek.status == "cancelled" %}disabled{% endif %}>
+                    Open
+                </option>
+                <option value="ongoing"
+                    {% if trek.status == "ongoing" %}selected{% endif %}
+                    {% if trek.status == "completed" or trek.status == "cancelled" %}disabled{% endif %}>
+                    Ongoing
+                </option>
+                <option value="completed"
+                    {% if trek.status == "completed" %}selected{% endif %}>
+                    Completed
+                </option>
+                <option value="cancelled"
+                    {% if trek.status == "cancelled" %}selected{% endif %}>
+                    Cancelled
+                </option>
+            </select>
+            <button type="submit">Update</button>
+
+        </form>
     {% endfor %}
 </body>
 </html>
