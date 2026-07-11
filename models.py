@@ -45,11 +45,17 @@ class User(db.Model):
     )
 
     bookings = db.relationship(
-    "Booking",
-    backref="user",
-    lazy=True
+        "Booking",
+        backref="user",
+        lazy=True
     )
 
+    assigned_treks = db.relationship(
+        "Trek",
+        foreign_keys="Trek.staff_id",
+        back_populates="staff",
+        lazy=True
+    )
 
 # TREKS TABLE
 
@@ -114,9 +120,15 @@ class Trek(db.Model):
     )
     
     bookings = db.relationship(
-    "Booking",
-    backref="trek",
-    lazy=True
+        "Booking",
+        backref="trek",
+        lazy=True
+    )
+
+    staff = db.relationship(
+        "User",
+        foreign_keys=[staff_id],
+        back_populates="assigned_treks"
     )
 
 

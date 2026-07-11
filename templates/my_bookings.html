@@ -6,30 +6,46 @@
     <title>My bookings</title>
 </head>
 <body>
-    <h1>My Bookings</h1>
-
-    {% for booking in bookings %}
-
-        <hr>
-
-        <h2>{{ booking.trek.trek_name }}</h2>
-
-        <p>Location: {{ booking.trek.location }}</p>
-
-        <p>Booking Date: {{ booking.booking_date }}</p>
-
-        <p>Status: {{ booking.booking_status }}</p>
-
-        <p>Payment: {{ booking.payment_status }}</p>
-
-        <br><br>
-
-        <a href="/cancel_booking/{{ booking.booking_id }}"
-        onclick="return confirm('Are you sure you want to cancel this booking?')">
-            Cancel Booking
-        </a>
-        <hr>
-
-    {% endfor %}
+    <h2>Current Bookings</h2>
+    {% if current_bookings %}
+        {% for booking in current_bookings %}
+            <hr>
+            <h3>{{ booking.trek.trek_name }}</h3>
+            <p>Location: {{ booking.trek.location }}</p>
+            <p>Booking Date: {{ booking.booking_date }}</p>
+            <p>Status: {{ booking.booking_status }}</p>
+            <p>Payment: {{ booking.payment_status }}</p>
+            <a href="/cancel_booking/{{ booking.booking_id }}"
+            onclick="return confirm('Cancel this booking?')">
+                Cancel Booking
+            </a>
+        {% endfor %}
+    {% else %}
+        <p>No current bookings.</p>
+    {% endif %}
+    <hr>
+    <h2>Completed Treks</h2>
+    {% if completed_bookings %}
+        {% for booking in completed_bookings %}
+            <hr>
+            <h3>{{ booking.trek.trek_name }}</h3>
+            <p>Completed</p>
+            <p>Date: {{ booking.booking_date.strftime('%Y-%m-%d %H:%M:%S') }}</p>
+        {% endfor %}
+    {% else %}
+        <p>No completed treks.</p>
+    {% endif %}
+    <hr>
+    <h2>Cancelled Bookings</h2>
+    {% if cancelled_bookings %}
+        {% for booking in cancelled_bookings %}
+            <hr>
+            <h3>{{ booking.trek.trek_name }}</h3>
+            <p>Cancelled</p>
+            <p>Date: {{ booking.booking_date.strftime('%Y-%m-%d %H:%M:%S') }}</p>
+        {% endfor %}
+    {% else %}
+        <p>No cancelled bookings.</p>
+    {% endif %}
 </body>
 </html>

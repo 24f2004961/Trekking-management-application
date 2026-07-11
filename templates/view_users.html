@@ -1,26 +1,79 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Users</title>
-</head>
-<body>
-    <!DOCTYPE html>
 <html>
-<head>
-    <title>All Users</title>
-</head>
-<body>
-    <h1>All Users</h1>
-    {% for user in users %}
-        <hr>
-        <h2>{{ user.name }}</h2>
-        <p>Email: {{ user.email }}</p>
-        <p>Role: {{ user.role }}</p>
-        <p>Status: {{ user.status }}</p>
-    {% endfor %}
-</body>
-</html>
-</body>
+    <head>
+        <title>All Users</title>
+        <style>
+        body{
+        font-family:Arial;
+        margin:30px;
+        background:#f4f4f4;
+        }
+        table{
+        width:100%;
+        border-collapse:collapse;
+        background:white;
+        }
+        th,td{
+        padding:12px;
+        border:1px solid #ccc;
+        text-align:center;
+        }
+        th{
+        background:#0d6efd;
+        color:white;
+        }
+        .btn{
+        padding:6px 10px;
+        color:white;
+        text-decoration:none;
+        border-radius:5px;
+        }
+        .block{
+        background:red;
+        }
+        .unblock{
+        background:green;
+        }
+        </style>
+    </head>
+    <body>
+        <h1>All Users</h1>
+        <table>
+            <tr>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Phone</th>
+            <th>Role</th>
+            <th>Status</th>
+            <th>Action</th>
+            </tr>
+            {% for user in users %}
+            <tr>
+            <td>{{ user.name }}</td>
+            <td>{{ user.email }}</td>
+            <td>{{ user.phone }}</td>
+            <td>{{ user.role }}</td>
+            <td>{{ user.status }}</td>
+            <td>
+            {% if user.role != "admin" %}
+            {% if user.status == "blocked" %}
+            <a class="btn unblock"
+            href="/unblock_user/{{ user.user_id }}">
+            Unblock
+            </a>
+            {% else %}
+            <a class="btn block"
+            href="/block_user/{{ user.user_id }}"
+            onclick="return confirm('Block this user?')">
+            Block
+            </a>
+            {% endif %}
+            {% else %}
+            -
+            {% endif %}
+            </td>
+            </tr>
+            {% endfor %}
+        </table>
+    </body>
 </html>

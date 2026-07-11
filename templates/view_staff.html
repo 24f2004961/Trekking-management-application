@@ -1,17 +1,92 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>All Staff Members</title>
-</head>
-<body>
-    <h1>Staff Members</h1>
-    {% for staff in staff_members %}
-        <hr>
-        <h2>{{ staff.name }}</h2>
-        <p>Email: {{ staff.email }}</p>
-        <p>Status: {{ staff.status }}</p>
-    {% endfor %}
-</body>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Staff Management</title>
+        <style>
+        body{
+        font-family:Arial;
+        margin:30px;
+        background:#f4f4f4;
+        }
+        table{
+        width:100%;
+        border-collapse:collapse;
+        background:white;
+        }
+        th,td{
+        padding:12px;
+        border:1px solid #ccc;
+        text-align:center;
+        }
+        th{
+        background:#0d6efd;
+        color:white;
+        }
+        .btn{
+        padding:6px 10px;
+        text-decoration:none;
+        color:white;
+        border-radius:5px;
+        }
+        .approve{
+        background:green;
+        }
+        .block{
+        background:red;
+        }
+        .unblock{
+        background:orange;
+        }
+        </style>
+    </head>
+    <body>
+        <h1>Staff Management</h1>
+        <table>
+        <tr>
+        <th>Name</th>
+        <th>Email</th>
+        <th>Phone</th>
+        <th>Status</th>
+        <th>Assigned Trek</th>
+        <th>Actions</th>
+        </tr>
+        {% for staff in staff_members %}
+        <tr>
+        <td>{{ staff.name }}</td>
+        <td>{{ staff.email }}</td>
+        <td>{{ staff.phone }}</td>
+        <td>{{ staff.status }}</td>
+        <td>
+        {% if staff.assigned_treks %}
+        {{ staff.assigned_treks[0].trek_name }}
+        {% else %}
+        Not Assigned
+        {% endif %}
+        </td>
+        <td>
+        {% if staff.status=="pending" %}
+        <a class="btn approve"
+        href="/approve_staff/{{ staff.user_id }}">
+        Approve
+        </a>
+        {% endif %}
+        {% if staff.status=="blocked" %}
+        <a class="btn unblock"
+        href="/unblock_user/{{ staff.user_id }}">
+        Unblock
+        </a>
+        {% elif staff.status=="active" %}
+        <a class="btn block"
+        href="/block_user/{{ staff.user_id }}"
+        onclick="return confirm('Block this staff member?')">
+        Block
+        </a>
+        {% endif %}
+        </td>
+        </tr>
+        {% endfor %}
+        </table>
+        </body>
 </html>

@@ -86,8 +86,11 @@ def login():
 
         if user:
 
-            if user.status != "active":
+            if user.status == "pending":
                 return "Your account is waiting for admin approval."
+
+            if user.status == "blocked":
+                return "Your account has been blocked by the administrator. Please contact sheikhasjad59@gmail.com. if you want to resolve the matter."
 
             session["user_id"] = user.user_id
 
@@ -280,18 +283,45 @@ def add_trek():
 
     return render_template("add_trek.html")
 
-# To view all treks
+# To view and search all treks
 @app.route("/treks")
 def view_treks():
     if "user_id" not in session:
         return redirect("/login")
-    treks = Trek.query.all()
+    search = request.args.get("search", "")
+    location = request.args.get("location", "")
+    difficulty = request.args.get("difficulty", "")
+    status = request.args.get("status", "")
+    query = Trek.query
+    if search:
+        query = query.filter(
+            Trek.trek_name.ilike(f"%{search}%")
+        )
+    if location:
+        query = query.filter(
+            Trek.location == location
+        )
+    if difficulty:
+        query = query.filter(
+            Trek.difficulty == difficulty
+        )
+    if status:
+        query = query.filter(
+            Trek.status == status
+        )
+    treks = query.all()
+    locations = db.session.query(Trek.location).distinct().all()
     return render_template(
         "view_treks.html",
-        treks=treks
+        treks=treks,
+        locations=locations,
+        search=search,
+        location=location,
+        difficulty=difficulty,
+        status=status
     )
     
-# route to delete trek
+# route to delete trek.
 @app.route("/delete_trek/<int:trek_id>")
 def delete_trek(trek_id):
     if "user_id" not in session:
@@ -381,12 +411,23 @@ def cancel_booking(booking_id):
 def my_bookings():
     if "user_id" not in session:
         return redirect("/login")
-    bookings = Booking.query.filter_by(
-        user_id=session["user_id"]
+    current_bookings = Booking.query.filter(
+        Booking.user_id == session["user_id"],
+        Booking.booking_status.in_(["Confirmed", "Pending"])
+    ).all()
+    completed_bookings = Booking.query.filter_by(
+        user_id=session["user_id"],
+        booking_status="Completed"
+    ).all()
+    cancelled_bookings = Booking.query.filter_by(
+        user_id=session["user_id"],
+        booking_status="Cancelled"
     ).all()
     return render_template(
         "my_bookings.html",
-        bookings=bookings
+        current_bookings=current_bookings,
+        completed_bookings=completed_bookings,
+        cancelled_bookings=cancelled_bookings
     )
 
 # Route to assign trek to Staff 
@@ -465,6 +506,22 @@ def update_trek_status(trek_id):
         return "This trek status cannot be changed."
     new_status = request.form["status"]
     trek.status = new_status
+    # Get all bookings for this trek
+    bookings = Booking.query.filter_by(
+        trek_id=trek.trek_id
+    ).all()
+    # If trek is completed
+    if new_status == "completed":
+        for booking in bookings:
+            if booking.booking_status != "Cancelled":
+                booking.booking_status = "Completed"
+    # If trek is cancelled
+    elif new_status == "cancelled":
+        for booking in bookings:
+            if booking.booking_status != "Cancelled":
+                booking.booking_status = "Cancelled"
+                # Restore slots only for active bookings
+                trek.available_slots += booking.seats_booked
     db.session.commit()
     return redirect("/assigned_treks")
 
@@ -480,6 +537,37 @@ def view_users():
         "view_users.html",
         users=users
     )
+# Route to block Users.
+@app.route("/block_user/<int:user_id>")
+def block_user(user_id):
+    if "user_id" not in session:
+        return redirect("/login")
+    if session["role"] != "admin":
+        return "Access Denied"
+    user = db.session.get(User, user_id)
+    if not user:
+        return "User Not Found"
+    # Don't allow admin to block another admin
+    if user.role == "admin":
+        return "Admin accounts cannot be blocked."
+    user.status = "blocked"
+    db.session.commit()
+    return redirect("/view_users")
+
+# Route to unblock the user.
+@app.route("/unblock_user/<int:user_id>")
+def unblock_user(user_id):
+    if "user_id" not in session:
+        return redirect("/login")
+    if session["role"] != "admin":
+        return "Access Denied"
+    user = db.session.get(User, user_id)
+    if not user:
+        return "User Not Found"
+    user.status = "active"
+    db.session.commit()
+    return redirect("/view_users")
+
 # Routes to view all staff membersand their status
 @app.route("/view_staff")
 def view_staff():
@@ -487,9 +575,7 @@ def view_staff():
         return redirect("/login")
     if session["role"] != "admin":
         return "Access Denied"
-    staff_members = User.query.filter_by(
-        role="staff"
-    ).all()
+    staff_members = User.query.filter_by(role="staff").all()
     return render_template(
         "view_staff.html",
         staff_members=staff_members
