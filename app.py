@@ -209,13 +209,43 @@ def dashboard():
             total_bookings=total_bookings
         )
 
-    elif role == "staff":
+    elif session["role"] == "staff":
+
+        assigned_treks = Trek.query.filter_by(
+            staff_id=session["user_id"]
+        ).all()
+
+        total_assigned = len(assigned_treks)
+
+        open_treks = sum(
+            1 for trek in assigned_treks
+            if trek.status == "open"
+        )
+
+        ongoing_treks = sum(
+            1 for trek in assigned_treks
+            if trek.status == "ongoing"
+        )
+
+        completed_treks = sum(
+            1 for trek in assigned_treks
+            if trek.status == "completed"
+        )
+
+        total_participants = Booking.query.join(Trek).filter(
+            Trek.staff_id == session["user_id"]
+        ).count()
 
         return render_template(
             "staff_dashboard.html",
-            name=session["name"]
+            name=session["name"],
+            assigned_treks=assigned_treks,
+            total_assigned=total_assigned,
+            open_treks=open_treks,
+            ongoing_treks=ongoing_treks,
+            completed_treks=completed_treks,
+            total_participants=total_participants
         )
-
     else:
 
         return render_template(
@@ -523,7 +553,7 @@ def update_trek_status(trek_id):
                 # Restore slots only for active bookings
                 trek.available_slots += booking.seats_booked
     db.session.commit()
-    return redirect("/assigned_treks")
+    return redirect("/dashboard")
 
 # Route to view all users.
 @app.route("/view_users")

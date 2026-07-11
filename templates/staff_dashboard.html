@@ -1,18 +1,343 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Staff_dashboard</title>
-</head>
-<body>
-    <h1>Staff Dashboard</h1>
+{% extends "base.html" %}
+{% block title %}
+Staff Dashboard
+{% endblock %}
+{% block content %}
+<!-- Welcome Card -->
 
-    <p>Welcome {{ name }}</p>
+<div class="card welcome-card shadow-sm border-0 rounded-4 mb-4">
 
-    <hr>
-    <a href="/profile">My Profile</a>
-    <hr>
-    <a href="/logout">Logout</a>
-</body>
-</html>
+    <div class="card-body p-4">
+
+        <h1 class="fw-bold">
+
+            <i class="bi bi-hand-wave-fill text-warning"></i>
+
+            Welcome, {{ name }}
+
+        </h1>
+
+        <p class="text-muted fs-5 mb-0">
+
+            Here are the statistics of your assigned treks.
+
+        </p>
+
+    </div>
+
+</div>
+
+
+
+<!-- Statistics -->
+
+<div class="row mb-5">
+
+    <div class="col-lg-3 col-md-6 mb-3">
+
+        <div class="card stat-card shadow-sm border-0 rounded-4">
+        
+            <div class="card-body">
+
+                <i class="bi bi-map-fill fs-1 text-success"></i>
+
+                <h1 class="fw-bold mt-2">
+
+                    {{ total_assigned }}
+
+                </h1>
+
+                <h5>
+
+                    Assigned Treks
+
+                </h5>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+
+    <div class="col-lg-3 col-md-6 mb-3">
+
+        <div class="card stat-card shadow-sm border-0 rounded-4">
+
+            <div class="card-body">
+
+                <i class="bi bi-flag-fill fs-1 text-primary"></i>
+
+                <h1 class="fw-bold mt-2">
+
+                    {{ open_treks }}
+
+                </h1>
+
+                <h5>
+
+                    Open
+
+                </h5>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+
+    <div class="col-lg-3 col-md-6 mb-3">
+
+        <div class="card stat-card shadow-sm border-0 rounded-4">
+
+            <div class="card-body">
+
+                <i class="bi bi-check-circle-fill fs-1 text-success"></i>
+
+                <h1 class="fw-bold mt-2">
+
+                    {{ ongoing_treks }}
+
+                </h1>
+
+                <h5>
+
+                    Ongoing
+
+                </h5>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+
+    <div class="col-lg-3 col-md-6 mb-3">
+
+        <div class="card stat-card shadow-sm border-0 rounded-4">
+
+            <div class="card-body">
+
+                <i class="bi bi-people-fill fs-1 text-dark"></i>
+
+                <h1 class="fw-bold mt-2">
+
+                    {{ total_participants }}
+
+                </h1>
+
+                <h5>
+
+                    Participants
+
+                </h5>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+
+<h2 class="fw-bold mb-4">
+
+Assigned Treks
+
+</h2>
+<div class="row">
+
+{% if assigned_treks %}
+
+{% for trek in assigned_treks %}
+
+<div class="col-lg-4 col-md-6 mb-4">
+
+<div class="card trek-card shadow-sm border-0 rounded-4 h-100">
+
+<div class="card-body">
+
+<div class="d-flex align-items-center mb-3">
+
+<img src="{{ url_for('static', filename='images/logo.png') }}"
+     width="55"
+     class="me-3">
+
+<div>
+
+<h4 class="fw-bold mb-0">
+
+{{ trek.trek_name }}
+
+</h4>
+
+<small class="text-muted">
+
+<i class="bi bi-geo-alt-fill"></i>
+
+{{ trek.location }}
+
+</small>
+
+</div>
+
+</div>
+
+<hr>
+
+<p>
+
+<i class="bi bi-calendar-event"></i>
+
+<strong>Start :</strong>
+
+{{ trek.start_date }}
+
+</p>
+
+<p>
+
+<i class="bi bi-calendar-check"></i>
+
+<strong>End :</strong>
+
+{{ trek.end_date }}
+
+</p>
+
+<p>
+
+<i class="bi bi-people-fill"></i>
+
+<strong>Participants :</strong>
+
+{{ trek.bookings|length }}
+
+</p>
+
+<p>
+
+<strong>Status :</strong>
+
+{% if trek.status=="open" %}
+
+<span class="badge bg-warning text-dark">
+
+Open
+
+</span>
+
+{% elif trek.status=="ongoing" %}
+
+<span class="badge bg-primary">
+
+Ongoing
+
+</span>
+
+{% elif trek.status=="completed" %}
+
+<span class="badge bg-success">
+
+Completed
+
+</span>
+
+{% else %}
+
+<span class="badge bg-danger">
+
+Cancelled
+
+</span>
+
+{% endif %}
+
+</p>
+
+<div class="d-grid gap-2">
+
+<a
+href="/participants/{{ trek.trek_id }}"
+class="btn btn-success">
+
+<i class="bi bi-people-fill"></i>
+
+View Participants
+</a>
+<form method="POST"
+      action="/update_trek_status/{{ trek.trek_id }}">
+
+    <div class="mb-2">
+
+        <select name="status"
+                class="form-select">
+
+            <option value="open"
+            {% if trek.status=="open" %}selected{% endif %}>
+                Open
+            </option>
+
+            <option value="ongoing"
+            {% if trek.status=="ongoing" %}selected{% endif %}>
+                Ongoing
+            </option>
+
+            <option value="completed"
+            {% if trek.status=="completed" %}selected{% endif %}>
+                Completed
+            </option>
+
+            <option value="cancelled"
+            {% if trek.status=="cancelled" %}selected{% endif %}>
+                Cancelled
+            </option>
+
+        </select>
+
+    </div>
+
+    <button type="submit"
+            class="btn btn-outline-primary w-100">
+
+        <i class="bi bi-pencil-square"></i>
+
+        Save Status
+
+    </button>
+
+</form>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+{% endfor %}
+
+{% else %}
+
+<div class="col-12">
+
+<div class="alert alert-info">
+
+You don't have any assigned treks yet.
+
+</div>
+
+</div>
+
+{% endif %}
+
+</div>
+{% endblock %}
