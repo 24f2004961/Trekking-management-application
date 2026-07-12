@@ -1,79 +1,104 @@
-<!DOCTYPE html>
-<html>
-    <head>
-        <title>All Users</title>
-        <style>
-        body{
-        font-family:Arial;
-        margin:30px;
-        background:#f4f4f4;
-        }
-        table{
-        width:100%;
-        border-collapse:collapse;
-        background:white;
-        }
-        th,td{
-        padding:12px;
-        border:1px solid #ccc;
-        text-align:center;
-        }
-        th{
-        background:#0d6efd;
-        color:white;
-        }
-        .btn{
-        padding:6px 10px;
-        color:white;
-        text-decoration:none;
-        border-radius:5px;
-        }
-        .block{
-        background:red;
-        }
-        .unblock{
-        background:green;
-        }
-        </style>
-    </head>
-    <body>
-        <h1>All Users</h1>
-        <table>
-            <tr>
-            <th>Name</th>
-            <th>Email</th>
-            <th>Phone</th>
-            <th>Role</th>
-            <th>Status</th>
-            <th>Action</th>
-            </tr>
-            {% for user in users %}
-            <tr>
-            <td>{{ user.name }}</td>
-            <td>{{ user.email }}</td>
-            <td>{{ user.phone }}</td>
-            <td>{{ user.role }}</td>
-            <td>{{ user.status }}</td>
-            <td>
-            {% if user.role != "admin" %}
-            {% if user.status == "blocked" %}
-            <a class="btn unblock"
-            href="/unblock_user/{{ user.user_id }}">
-            Unblock
-            </a>
-            {% else %}
-            <a class="btn block"
-            href="/block_user/{{ user.user_id }}"
-            onclick="return confirm('Block this user?')">
-            Block
-            </a>
-            {% endif %}
-            {% else %}
-            -
-            {% endif %}
-            </td>
-            </tr>
-            {% endfor %}
-        </table>
-    </body>
-</html>
+{% extends "base.html" %}
+{% block title %}
+View Users
+{% endblock %}
+{% block content %}
+<div class="card welcome-card shadow-sm border-0 rounded-4 mb-4">
+    <div class="card-body">
+        <h2 class="fw-bold">
+            <i class="bi bi-people-fill text-success"></i>
+            User Management
+        </h2>
+        <p class="text-muted">
+            View, search and manage all registered trekkers.
+        </p>
+    </div>
+</div>
+<div class="card shadow-sm border-0 rounded-4 mb-4">
+    <div class="card-body">
+        <form method="GET">
+            <div class="row">
+                <div class="col-md-8">
+                    <input
+                    type="text"
+                    class="form-control"
+                    name="search"
+                    placeholder="Search by User Name or User ID"
+                    value="{{ search }}">
+                </div>
+                <div class="col-md-2 d-grid">
+                    <button
+                    class="btn btn-success">
+                        <i class="bi bi-search"></i>
+                        Search
+                    </button>
+                </div>
+                <div class="col-md-2 d-grid">
+                    <a
+                    href="/view_users"
+                    class="btn btn-outline-secondary">
+                        Show All
+                    </a>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+<div class="card shadow-sm border-0 rounded-4">
+<div class="card-body">
+<div class="table-responsive">
+<table class="table table-hover align-middle">
+<thead class="table-success">
+<tr>
+<th>ID</th>
+<th>Name</th>
+<th>Email</th>
+<th>Phone</th>
+<th>Status</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+{% for user in users %}
+<tr>
+<td>{{ user.user_id }}</td>
+<td>{{ user.name }}</td>
+<td>{{ user.email }}</td>
+<td>{{ user.phone }}</td>
+<td>
+{% if user.status=="active" %}
+<span class="badge bg-success">
+Active
+</span>
+{% else %}
+<span class="badge bg-danger">
+Blocked
+</span>
+{% endif %}
+</td>
+<td>
+{% if user.status=="blocked" %}
+<a
+href="/unblock_user/{{ user.user_id }}"
+class="btn btn-success btn-sm">
+<i class="bi bi-unlock"></i>
+Unblock
+</a>
+{% else %}
+<a
+href="/block_user/{{ user.user_id }}"
+class="btn btn-danger btn-sm"
+onclick="return confirm('Block this user?')">
+<i class="bi bi-lock"></i>
+Block
+</a>
+{% endif %}
+</td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+</div>
+</div>
+{% endblock %}

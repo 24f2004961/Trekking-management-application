@@ -324,9 +324,17 @@ def view_treks():
     status = request.args.get("status", "")
     query = Trek.query
     if search:
-        query = query.filter(
-            Trek.trek_name.ilike(f"%{search}%")
-        )
+        if search.isdigit():
+            query = query.filter(
+                or_(
+                    Trek.trek_name.ilike(f"%{search}%"),
+                    Trek.trek_id == int(search)
+                )
+            )
+        else:
+            query = query.filter(
+                Trek.trek_name.ilike(f"%{search}%")
+            )
     if location:
         query = query.filter(
             Trek.location == location
@@ -562,11 +570,24 @@ def view_users():
         return redirect("/login")
     if session["role"] != "admin":
         return "Access Denied"
-    users = User.query.all()
+    search = request.args.get("search", "").strip()
+    query = User.query.filter(User.role == "trekker")
+    if search:
+        if search.isdigit():
+            query = query.filter(
+                User.user_id == int(search)
+            )
+        else:
+            query = query.filter(
+                User.name.ilike(f"%{search}%")
+            )
+    users = query.all()
     return render_template(
         "view_users.html",
-        users=users
+        users=users,
+        search=search
     )
+
 # Route to block Users.
 @app.route("/block_user/<int:user_id>")
 def block_user(user_id):
