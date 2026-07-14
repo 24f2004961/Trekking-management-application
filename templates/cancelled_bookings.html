@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+{% block title %}
+Cancelled Bookings
+{% endblock %}
+{% block content %}
+<div class="container mt-4">
+    <!-- Welcome Card -->
+    <div class="card shadow-sm border-0 rounded-4 mb-4">
+        <div class="card-body">
+            <h2 class="fw-bold">
+                <i class="bi bi-x-circle-fill text-danger"></i>
+                Cancelled Bookings
+            </h2>
+            <p class="text-muted mb-0">
+                View all your cancelled trek bookings.
+            </p>
+        </div>
+    </div>
+    <!-- Search -->
+    <div class="card shadow-sm border-0 rounded-4 mb-4">
+        <div class="card-body">
+            <form method="GET">
+                <div class="row g-3">
+                    <div class="col-md-9">
+                        <input
+                            type="text"
+                            class="form-control"
+                            name="search"
+                            placeholder="Search cancelled treks..."
+                            value="{{ search }}">
+                    </div>
+                    <div class="col-md-3 d-grid">
+                        <button class="btn btn-danger">
+                            <i class="bi bi-search"></i>
+                            Search
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+    <!-- Table -->
+    <div class="card shadow-sm border-0 rounded-4">
+        <div class="card-header bg-danger text-white">
+            <h4 class="mb-0">
+                <i class="bi bi-list-ul"></i>
+                Cancelled Booking History
+            </h4>
+        </div>
+        <div class="card-body">
+            {% if bookings %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-danger">
+                        <tr>
+                            <th>Trek</th>
+                            <th>Location</th>
+                            <th>Difficulty</th>
+                            <th>Booking Date</th>
+                            <th>Seats</th>
+                            <th>Payment</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for booking in bookings %}
+                        <tr>
+                            <td>
+                                <strong>
+                                    {{ booking.trek.trek_name }}
+                                </strong>
+                            </td>
+                            <td>
+                                {{ booking.trek.location }}
+                            </td>
+                            <td>
+                                {% if booking.trek.difficulty == "Easy" %}
+                                <span class="badge bg-success">
+                                    Easy
+                                </span>
+                                {% elif booking.trek.difficulty == "Moderate" %}
+                                <span class="badge bg-warning text-dark">
+                                    Moderate
+                                </span>
+                                {% else %}
+                                <span class="badge bg-danger">
+                                    Hard
+                                </span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {{ booking.booking_date.strftime('%d-%m-%Y') }}
+                            </td>
+                            <td>
+                                {{ booking.seats_booked }}
+                            </td>
+                            <td>
+                                {% if booking.payment_status == "Paid" %}
+                                <span class="badge bg-success">
+                                    Paid
+                                </span>
+                                {% else %}
+                                <span class="badge bg-warning text-dark">
+                                    Pending
+                                </span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <span class="badge bg-danger">
+                                    Cancelled
+                                </span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center py-5">
+                <i class="bi bi-emoji-smile display-1 text-success"></i>
+                <h3 class="mt-3">
+                    No Cancelled Bookings
+                </h3>
+                <p class="text-muted">
+                    Great! You haven't cancelled any trek bookings.
+                </p>
+                <a
+                href="/dashboard"
+                class="btn btn-success">
+                    <i class="bi bi-compass"></i>
+                    Back to Dashboard
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

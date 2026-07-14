@@ -594,10 +594,12 @@ def update_trek_status(trek_id):
     if trek is None:
         return "Trek not found"
     if trek.staff_id != session["user_id"]:
-        return "You are not assigned to this trek."
+        flash("You are not assigned to this trek.", 'danger')
+        return redirect("/dashboard")
     # Prevent changing a final state
     if trek.status in ["completed", "cancelled"]:
-        return "This trek status cannot be changed."
+        flash("This trek cannot be changes", 'danger')
+        return redirect("/dashboard")
     new_status = request.form["status"]
     trek.status = new_status
     # Get all bookings for this trek
@@ -763,6 +765,27 @@ def completed_bookings():
         search=search
     )
 
+# Route to view cancelled booking by the user.
+@app.route("/cancelled_bookings")
+def cancelled_bookings():
+    if "user_id" not in session:
+        return redirect("/login")
+    search = request.args.get("search", "")
+    query = Booking.query.filter(
+        Booking.user_id == session["user_id"],
+        Booking.booking_status == "Cancelled"
+    )
+    if search:
+        query = query.join(Trek).filter(
+            Trek.trek_name.ilike(f"%{search}%")
+        )
+    bookings = query.all()
+    return render_template(
+        "cancelled_bookings.html",
+        bookings=bookings,
+        search=search
+    )
+    
 # Run Flask App
 if __name__ == '__main__':
     app.run(debug=True)
