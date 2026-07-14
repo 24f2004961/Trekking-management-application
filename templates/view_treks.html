@@ -171,28 +171,37 @@ Add Trek
                     {% endif %}
                 </td>
                 <td>
+                    {% if trek.staff %}
+                        {{ trek.staff.name }}
+                    {% else %}
+                        <span class="text-muted">
+                            Not Assigned
+                        </span>
+                    {% endif %}
+                </td>
+                <td>
                     {% if session["role"]=="admin" %}
-                    <a
-                    class="btn btn-primary btn-sm"
-                    href="/edit_trek/{{ trek.trek_id }}">
-                    <i class="bi bi-pencil-square"></i>
-                    Edit
-                    </a>
-                    <a
-                    class="btn btn-danger btn-sm"
-                    href="/delete_trek/{{ trek.trek_id }}"
-                    onclick="return confirm('Delete this trek?')">
-                    <i class="bi bi-trash"></i>
-                    Delete
-                    </a>
+                        <a
+                        class="btn btn-primary btn-sm"
+                        href="/edit_trek/{{ trek.trek_id }}">
+                            <i class="bi bi-pencil-square"></i>
+                            Edit
+                        </a>
+                        <a
+                        class="btn btn-danger btn-sm"
+                        href="/delete_trek/{{ trek.trek_id }}"
+                        onclick="return confirm('Delete this trek?')">
+                            <i class="bi bi-trash"></i>
+                            Delete
+                        </a>
                     {% endif %}
                     {% if session["role"]=="trekker" %}
-                    <a
-                    class="btn btn-success btn-sm"
-                    href="/book_trek/{{ trek.trek_id }}">
-                    <i class="bi bi-calendar-check"></i>
-                    Book
-                    </a>
+                        <a
+                        class="btn btn-success btn-sm"
+                        href="/book_trek/{{ trek.trek_id }}">
+                            <i class="bi bi-calendar-check"></i>
+                            Book
+                        </a>
                     {% endif %}
                 </td>
             </tr>

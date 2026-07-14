@@ -1,92 +1,129 @@
-<!DOCTYPE html>
-<html lang="en">
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>Staff Management</title>
-        <style>
-        body{
-        font-family:Arial;
-        margin:30px;
-        background:#f4f4f4;
-        }
-        table{
-        width:100%;
-        border-collapse:collapse;
-        background:white;
-        }
-        th,td{
-        padding:12px;
-        border:1px solid #ccc;
-        text-align:center;
-        }
-        th{
-        background:#0d6efd;
-        color:white;
-        }
-        .btn{
-        padding:6px 10px;
-        text-decoration:none;
-        color:white;
-        border-radius:5px;
-        }
-        .approve{
-        background:green;
-        }
-        .block{
-        background:red;
-        }
-        .unblock{
-        background:orange;
-        }
-        </style>
-    </head>
-    <body>
-        <h1>Staff Management</h1>
-        <table>
-        <tr>
-        <th>Name</th>
-        <th>Email</th>
-        <th>Phone</th>
-        <th>Status</th>
-        <th>Assigned Trek</th>
-        <th>Actions</th>
-        </tr>
-        {% for staff in staff_members %}
-        <tr>
+{% extends "base.html" %}
+
+{% block title %}
+Staff Management
+{% endblock %}
+
+{% block content %}
+<div class="card welcome-card shadow-sm border-0 rounded-4 mb-4">
+    <div class="card-body">
+        <h2 class="fw-bold">
+            <i class="bi bi-person-badge-fill text-success"></i>
+            Staff Management
+        </h2>
+        <p class="text-muted">
+            View, search and manage all staff members.
+        </p>
+    </div>
+</div>
+<div class="card shadow-sm border-0 rounded-4 mb-4">
+    <div class="card-body">
+        <form method="GET">
+            <div class="row">
+                <div class="col-md-8">
+                    <input
+                    type="text"
+                    class="form-control"
+                    name="search"
+                    placeholder="Search by Staff Name or Staff ID"
+                    value="{{ search }}">
+                </div>
+                <div class="col-md-2 d-grid">
+                <button
+                class="btn btn-success">
+                <i class="bi bi-search"></i>
+                Search
+                </button>
+            </div>
+            <div class="col-md-2 d-grid">
+                <a
+                href="/view_staff"
+                class="btn btn-outline-secondary">
+                Clear
+                </a>
+            </div>
+            </div>
+        </form>
+    </div>
+</div>
+<div class="card shadow-sm border-0 rounded-4">
+<div class="card-body">
+<div class="table-responsive">
+<table class="table table-hover align-middle">
+    <thead class="table-success">
+    <tr>
+    <th>ID</th>
+    <th>Name</th>
+    <th>Email</th>
+    <th>Phone</th>
+    <th>Status</th>
+    <th >No. of Treks Assigned</th>
+    <th>Actions</th>
+    </tr>
+    </thead>
+    <tbody>
+    {% for staff in staff_members %}
+    <tr>
+        <td>{{ staff.user_id }}</td>
         <td>{{ staff.name }}</td>
         <td>{{ staff.email }}</td>
         <td>{{ staff.phone }}</td>
-        <td>{{ staff.status }}</td>
         <td>
-        {% if staff.assigned_treks %}
-        {{ staff.assigned_treks[0].trek_name }}
-        {% else %}
-        Not Assigned
-        {% endif %}
+            {% if staff.status=="active" %}
+                <span class="badge bg-success">
+                    Active
+                </span>
+            {% elif staff.status=="pending" %}
+                <span class="badge bg-warning text-dark">
+                    Pending
+                </span>
+            {% else %}
+                <span class="badge bg-danger">
+                    Blocked
+                </span>
+            {% endif %}
+        </td>
+        <td class="text-center align-middle">
+            {% if staff.assigned_treks %}
+                
+                {{ staff.assigned_treks|length }} Trek(s)
+            {% else %}
+                
+                0 Trek
+                
+            {% endif %}
         </td>
         <td>
-        {% if staff.status=="pending" %}
-        <a class="btn approve"
-        href="/approve_staff/{{ staff.user_id }}">
-        Approve
-        </a>
-        {% endif %}
-        {% if staff.status=="blocked" %}
-        <a class="btn unblock"
-        href="/unblock_user/{{ staff.user_id }}">
-        Unblock
-        </a>
-        {% elif staff.status=="active" %}
-        <a class="btn block"
-        href="/block_user/{{ staff.user_id }}"
-        onclick="return confirm('Block this staff member?')">
-        Block
-        </a>
-        {% endif %}
+            {% if staff.status=="pending" %}
+                <a
+                href="/approve_staff/{{ staff.user_id }}"
+                class="btn btn-success btn-sm">
+                    <i class="bi bi-check-circle"></i>
+                    Approve
+                </a>
+            {% endif %}
+            {% if staff.status=="blocked" %}
+                <a
+                href="/unblock_user/{{ staff.user_id }}"
+                class="btn btn-warning btn-sm">
+                    <i class="bi bi-unlock"></i>
+                    Unblock
+                </a>
+            {% elif staff.status=="active" %}
+                <a
+                href="/block_user/{{ staff.user_id }}"
+                class="btn btn-danger btn-sm"
+                onclick="return confirm('Block this staff member?')">
+                    <i class="bi bi-lock"></i>
+                    Block
+                </a>
+            {% endif %}
         </td>
-        </tr>
-        {% endfor %}
-        </table>
-        </body>
-</html>
+    </tr>
+    {% endfor %}
+    </tbody>
+</table>
+</div>
+</div>
+</div>
+{% endblock %}

@@ -1,34 +1,103 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login</title>
-</head>
-<body>
-    <h1>Login</h1>
-
-    <form method="POST">
-
-        <label>Email:</label>
-        <input type="email" name="email">
-
-        <br><br>
-
-        <label>Password:</label>
-        <input type="password" name="password">
-
-        <br><br>
-
-        <button type="submit">Login</button>
-
-        <br><br>
-
-    <p>
-        New User?
-        <a href="/register">Register Here</a>
-    </p>
-
-    </form>
-</body>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport"
+        content="width=device-width, initial-scale=1.0">
+        <title>Login</title>
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+        <link rel="stylesheet"
+        href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+        <style>
+            body{
+                background:#f5f7fa;
+                height:100vh;
+                display:flex;
+                justify-content:center;
+                align-items:center;
+                font-family:'Segoe UI',sans-serif;
+            }
+            .login-card{
+                width:430px;
+                border:none;
+                border-radius:20px;
+                box-shadow:0 10px 30px rgba(0,0,0,.12);
+            }
+            .login-logo{
+                width:130px;
+                height:auto;
+                margin-bottom:20px;
+            }
+            .btn-success{
+                background:#1E5631;
+                border:none;
+            }
+            .btn-success:hover{
+                background:#174726;
+            }
+        </style>
+    </head>
+    <body>
+        <div class="card login-card">
+        <div class="card-body p-5">
+        <div class="text-center mb-4">
+        <img
+        src="{{ url_for('static', filename='images/logo.png') }}"
+        alt="Trek Management Logo"
+        class="login-logo">
+        <h2 class="fw-bold app-title">
+        Trek Management System
+        </h2>
+        <p class="text-muted app-subtitle">
+        Explore • Adventure • Nature
+        </p>
+        </div>
+        {% if error %}
+        <div class="alert alert-danger">
+        {{ error }}
+        </div>
+        {% endif %}
+        <form method="POST">
+            <div class="mb-3">
+            <label class="form-label">
+            Email
+            </label>
+            <input
+            type="email"
+            class="form-control"
+            name="email"
+            required>
+            </div>
+            <div class="mb-4">
+            <label class="form-label">
+            Password
+            </label>
+            <input
+            type="password"
+            class="form-control"
+            name="password"
+            required>
+            </div>
+            <div class="d-grid">
+            <button
+            type="submit"
+            class="btn btn-success">
+            <i class="bi bi-box-arrow-in-right"></i>
+            Login
+            </button>
+            </div>
+        </form>
+        <div class="text-center mt-4">
+            <p>
+            New User?
+            <a
+            href="/register"
+            class="text-success text-decoration-none fw-bold">
+            Register Here
+            </a>
+            </p>
+            </div>
+            </div>
+        </div>
+    </body>
 </html>

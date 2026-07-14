@@ -1,40 +1,128 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Edit Trek</title>
-</head>
+{% extends "base.html" %}
+{% block title %}
+Edit Trek
+{% endblock %}
+{% block content %}
+<div class="card welcome-card shadow-sm border-0 rounded-4 mb-4">
+    <div class="card-body">
+        <h2 class="fw-bold">
+            <i class="bi bi-pencil-square text-success"></i>
+            Edit Trek
+        </h2>
+        <p class="text-muted">
+            Update the trek details below.
+        </p>
+    </div>
+</div>
 <body>
     <h1>Edit Trek</h1>
     <form method="POST">
-        <label>Trek Name:</label>
-        <input type="text" name="trek_name" value="{{ trek.trek_name }}">
-        <br><br>
-        <label>Location:</label>
-        <input type="text" name="location" value="{{ trek.location }}">
-        <br><br>
-        <label>Difficulty:</label>
-        <input type="text" name="difficulty" value="{{ trek.difficulty }}">
-        <br><br>
-        <label>Duration Days:</label>
-        <input type="number" name="duration_days" value="{{ trek.duration_days }}">
-        <br><br>
-        <label>Price:</label>
-        <input type="number" name="price" value="{{ trek.price }}">
-        <br><br>
-        <label>Total Slots:</label>
-        <input type="number" name="total_slots" value="{{ trek.total_slots }}">
-        <br><br>
-        <label>Description:</label>
-        <textarea name="description">
-{{ trek.description }}
-        </textarea>
-        <br><br>
-        <button type="submit">
-            Update Trek
+        <div class="card shadow-sm border-0 rounded-4">
+        <div class="card-body">
+        <form method="POST"
+        onsubmit="return confirm('Save the changes to this trek?')">
+        <div class="row">
+        <div class="col-md-6 mb-3">
+        <label class="form-label">
+        Trek Name
+        </label>
+        <input
+        type="text"
+        class="form-control"
+        name="trek_name"
+        value="{{ trek.trek_name }}"
+        required>
+        </div>
+        <div class="col-md-6 mb-3">
+        <label class="form-label">
+        Location
+        </label>
+        <input
+        type="text"
+        class="form-control"
+        name="location"
+        value="{{ trek.location }}"
+        required>
+    </div>
+        <div class="col-md-4 mb-3">
+        <label class="form-label">
+        Difficulty
+        </label>
+        <select
+        class="form-select"
+        name="difficulty">
+        <option value="Easy"
+        {% if trek.difficulty=="Easy" %}selected{% endif %}>
+        Easy
+        </option>
+        <option value="Moderate"
+        {% if trek.difficulty=="Moderate" %}selected{% endif %}>
+        Moderate
+        </option>
+        <option value="Hard"
+        {% if trek.difficulty=="Hard" %}selected{% endif %}>
+        Hard
+        </option>
+        </select>
+        </div>
+        <div class="col-md-4 mb-3">
+        <label class="form-label">
+        Duration (Days)
+        </label>
+        <input
+        type="number"
+        class="form-control"
+        name="duration_days"
+        value="{{ trek.duration_days }}"
+        required>
+        </div>
+        <div class="col-md-4 mb-3">
+        <label class="form-label">
+        Price (₹)
+        </label>
+        <input
+        type="number"
+        class="form-control"
+        name="price"
+        value="{{ trek.price }}"
+        required>
+        </div>
+        <div class="col-md-6 mb-3">
+        <label class="form-label">
+        Total Slots
+        </label>
+        <input
+        type="number"
+        class="form-control"
+        name="total_slots"
+        value="{{ trek.total_slots }}"
+        required>
+        </div>
+        <div class="col-12 mb-3">
+        <label class="form-label">
+        Description
+        </label>
+        <textarea
+        class="form-control"
+        rows="5"
+        name="description">{{ trek.description }}</textarea>
+        </div>
+        <div class="col-12 d-flex justify-content-end">
+        <a
+        href="/treks"
+        class="btn btn-outline-secondary me-2">
+        Cancel
+        </a>
+        <button
+        type="submit"
+        class="btn btn-success">
+        <i class="bi bi-check-circle-fill"></i>
+        Save Changes
         </button>
-
+        </div>
+        </div>
+        </form>
+        </div>
+        </div>
     </form>
-</body>
-</html>
+{% endblock %}

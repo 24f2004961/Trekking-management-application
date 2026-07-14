@@ -1,75 +1,112 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>add_trek</title>
-</head>
-<body>
-
-    <h1>Add Trek</h1>
-
-    <form method="POST">
-
-        <label>Trek Name:</label>
-        <input type="text" name="trek_name">
-
-        <br><br>
-
-        <label>Location:</label>
-        <input type="text" name="location">
-
-        <br><br>
-
-        <label>Difficulty:</label>
-        <select name="difficulty">
-
-            <option value="Easy">Easy</option>
-
-            <option value="Moderate">Moderate</option>
-
-            <option value="Hard">Hard</option>
-
-        </select>
-
-        <br><br>
-
-        <label>Duration Days:</label>
-        <input type="number" name="duration_days">
-
-        <br><br>
-
-        <label>Price:</label>
-        <input type="number" name="price">
-
-        <br><br>
-
-        <label>Total Slots:</label>
-        <input type="number" name="total_slots">
-
-        <br><br>
-
-        <label>Start Date:</label>
-        <input type="date" name="start_date">
-
-        <br><br>
-
-        <label>End Date:</label>
-        <input type="date" name="end_date">
-
-        <br><br>
-
-        <label>Description:</label>
-
-        <textarea name="description"></textarea>
-
-        <br><br>
-
-        <button type="submit">
-            Add Trek
-        </button>
-
-    </form>
-
-</body>
-</html>
+{% extends "base.html" %}
+{% block title %}
+Add Trek
+{% endblock %}
+{% block content %}
+<div class="card welcome-card shadow-sm border-0 rounded-4 mb-4">
+    <div class="card-body">
+        <h2 class="fw-bold">
+            <i class="bi bi-plus-circle-fill text-success"></i>
+            Add New Trek
+        </h2>
+        <p class="text-muted">
+            Fill in the details below to create a new trek.
+        </p>
+    </div>
+</div>
+<div class="card shadow-sm border-0 rounded-4">
+<div class="card-body">
+<form method="POST">
+    <div class="row">
+    <div class="col-md-6 mb-3">
+    <label class="form-label">Trek Name</label>
+    <input
+    type="text"
+    name="trek_name"
+    autocomplete="off"
+    class="form-control"
+    required>
+    </div>
+    <div class="col-md-6 mb-3">
+    <label class="form-label">Location</label>
+    <input
+    type="text"
+    name="location"
+    autocomplete="off"
+    class="form-control"
+    required>
+    </div>
+    <div class="col-md-4 mb-3">
+    <label class="form-label">Difficulty</label>
+    <select
+    name="difficulty"
+    class="form-select">
+    <option>Easy</option>
+    <option>Moderate</option>
+    <option>Hard</option>
+    </select>
+    </div>
+    <div class="col-md-4 mb-3">
+    <label class="form-label">Duration (Days)</label>
+    <input
+    type="number"
+    name="duration_days"
+    class="form-control"
+    required>
+    </div>
+    <div class="col-md-4 mb-3">
+    <label class="form-label">Price (₹)</label>
+    <input
+    type="number"
+    name="price"
+    class="form-control"
+    required>
+    </div>
+    <div class="col-md-6 mb-3">
+    <label class="form-label">Total Slots</label>
+    <input
+    type="number"
+    name="total_slots"
+    class="form-control"
+    required>
+    </div>
+    <div class="col-md-3 mb-3">
+    <label class="form-label">Start Date</label>
+    <input
+    type="date"
+    name="start_date"
+    class="form-control"
+    required>
+    </div>
+    <div class="col-md-3 mb-3">
+    <label class="form-label">End Date</label>
+    <input
+    type="date"
+    name="end_date"
+    class="form-control"
+    required>
+    </div>
+    <div class="col-12 mb-3">
+    <label class="form-label">Description</label>
+    <textarea
+    name="description"
+    rows="5"
+    class="form-control"></textarea>
+    </div>
+    <div class="col-12 d-flex justify-content-end">
+    <a
+    href="/treks"
+    class="btn btn-outline-secondary me-2">
+    Cancel
+    </a>
+    <button
+    type="submit"
+    class="btn btn-success">
+    <i class="bi bi-plus-circle-fill"></i>
+    Add Trek
+    </button>
+    </div>
+</form>
+</div>
+</div>
+{% endblock %}

@@ -6,6 +6,24 @@ body{
     background:#f5f7fa;
     font-family:'Segoe UI',sans-serif;
 }
+.container{
+
+    max-width:1300px;
+
+}
+
+.row{
+
+    margin-bottom:20px;
+
+}
+
+.no-select {
+  -webkit-user-select: none; /* Safari */
+  user-select: none; /* Standard */
+  outline: none; /* Removes the blinking cursor on focus */
+}
+
 
 /* ===========================
    NAVBAR

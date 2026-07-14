@@ -1,17 +1,171 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Trekker_dashboard</title>
-</head>
-<body>
-    <h1>Trekker Dashboard</h1>
-
-    <p>Welcome {{ name }}</p>
-    <a href="/profile">My Profile</a>
-    <hr>
-
-    <a href="/logout">Logout</a>
-</body>
-</html>
+{% extends "base.html" %}
+{% block title %}
+Trekker Dashboard
+{% endblock %}
+{% block content %}
+<div class="card welcome-card shadow-sm border-0 rounded-4 mb-4">
+    <div class="card-body">
+        <h2 class="fw-bold">
+            👋 Welcome, {{ name }}
+        </h2>
+        <p class="text-muted">
+            Ready for your next adventure?
+        </p>
+    </div>
+</div>
+<div class="row mb-4">
+<div class="col-md-3">
+<div class="card shadow-sm border-0 text-center">
+<div class="card-body">
+<i class="bi bi-map-fill display-5 text-success"></i>
+<h3>{{ total_available }}</h3>
+<p>Available Treks</p>
+</div>
+</div>
+</div>
+<div class="col-md-3">
+<div class="card shadow-sm border-0 text-center">
+<div class="card-body">
+<i class="bi bi-calendar-check display-5 text-primary"></i>
+<h3>{{ active_bookings }}</h3>
+<p>Active Bookings</p>
+</div>
+</div>
+</div>
+<div class="col-md-3">
+<div class="card shadow-sm border-0 text-center">
+<div class="card-body">
+<i class="bi bi-check-circle-fill display-5 text-success"></i>
+<h3>{{ completed_bookings }}</h3>
+<p>Completed Treks</p>
+</div>
+</div>
+</div>
+<div class="col-md-3">
+<div class="card shadow-sm border-0 text-center">
+<div class="card-body">
+<i class="bi bi-x-circle-fill display-5 text-danger"></i>
+<h3>{{ cancelled_bookings }}</h3>
+<p>Cancelled Bookings</p>
+</div>
+</div>
+</div>
+</div>
+<h3 class="mb-4">
+    My Journey
+</h3>
+<div class="row mb-5">
+    <!-- Active Bookings -->
+    <div class="col-md-4 mb-3">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-body text-center">
+                <i class="bi bi-calendar-check display-5 text-primary"></i>
+                <h4 class="mt-3">
+                    Active Bookings
+                </h4>
+                <p class="text-muted">
+                    View your completed Adventure.
+                </p>
+                <a href="/active_bookings"
+                   class="btn btn-success">
+                    Open
+                </a>
+            </div>
+        </div>
+    </div>
+    <!-- Completed Treks -->
+    <div class="col-md-4 mb-3">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-body text-center">
+                <i class="bi bi-check-circle-fill display-5 text-success"></i>
+                <h4 class="mt-3">
+                    Completed Treks
+                </h4>
+                <p class="text-muted">
+                    View your completed adventures.
+                </p>
+                <a href="/my_bookings#completed"
+                   class="btn btn-success">
+                    Open
+                </a>
+            </div>
+        </div>
+    </div>
+    <!-- Cancelled Bookings -->
+    <div class="col-md-4 mb-3">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-body text-center">
+                <i class="bi bi-x-circle-fill display-5 text-danger"></i>
+                <h4 class="mt-3">
+                    Cancelled Bookings
+                </h4>
+                <p class="text-muted">
+                    View cancelled booking history.
+                </p>
+                <a href="/my_bookings#cancelled"
+                   class="btn btn-success">
+                    Open
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+<h3 class="mb-4">
+    Available Treks
+</h3>
+<div class="row">
+{% for trek in available_treks %}
+<div class="col-md-6 col-lg-3 mb-4">
+    <div class="card shadow-sm border-0 h-100">
+        <div class="card-body">
+            <h5 class="fw-bold">
+                🏔 {{ trek.trek_name }}
+            </h5>
+            <p class="text-muted">
+                📍 {{ trek.location }}
+            </p>
+            <p>
+                ⭐ {{ trek.difficulty }}
+            </p>
+            <p>
+                📅 {{ trek.start_date.strftime('%d %b %Y') }}
+            </p>
+            <p>
+                💰 ₹ {{ trek.price }}
+            </p>
+            <p>
+                👥 {{ trek.available_slots }}/{{ trek.total_slots }}
+                Slots Available
+            </p>
+            <span class="badge bg-success">
+                {{ trek.status|capitalize }}
+            </span>
+        </div>
+        <div class="card-footer bg-white border-0">
+            {% if session["role"] == "trekker" %}
+                {% if trek.trek_id in booked_trek_ids %}
+                    <button class="btn btn-outline-success w-100" disabled>
+                        <i class="bi bi-check-circle-fill"></i>
+                        Booking Confirmed
+                    </button>
+                {% else %}
+                    <a href="/book_trek/{{ trek.trek_id }}"
+                    class="btn btn-success w-100">
+                        <i class="bi bi-bookmark-plus-fill"></i>
+                        Book Trek
+                    </a>
+                {% endif %}
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endfor %}
+</div>
+<div class="text-center mt-3 mb-4">
+    <a
+    href="/treks"
+    class="btn btn-outline-success btn-lg">
+        View All Treks
+    </a>
+</div>
+{% endblock %}

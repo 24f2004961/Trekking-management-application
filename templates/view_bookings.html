@@ -1,19 +1,113 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>All Bookings</title>
-</head>
-<body>
-    <h1>All Bookings</h1>
-    {% for booking in bookings %}
-        <hr>
-        <h2>{{ booking.user.name }}</h2>
-        <p>Trek: {{ booking.trek.trek_name }}</p>
-        <p>Booking Date: {{ booking.booking_date.strftime('%d-%m-%Y') }}</p>
-        <p>Status: {{ booking.booking_status }}</p>
-        <p>Payment: {{ booking.payment_status }}</p>
-    {% endfor %}
-</body>
-</html>
+{% extends "base.html" %}
+{% block title %}
+Booking Management
+{% endblock %}
+{% block content %}
+<div class="card welcome-card shadow-sm border-0 rounded-4 mb-4">
+    <div class="card-body">
+        <h2 class="fw-bold">
+            <i class="bi bi-journal-check text-success"></i>
+            Booking Management
+        </h2>
+        <p class="text-muted">
+            View and manage all trek bookings.
+        </p>
+    </div>
+</div>
+<div class="card shadow-sm border-0 rounded-4 mb-4">
+<div class="card-body">
+<form method="GET">
+    <div class="row">
+    <div class="col-md-8">
+    <input
+    type="text"
+    class="form-control"
+    name="search"
+    placeholder="Search by Booking ID, Trek or User"
+    value="{{ search }}">
+    </div>
+    <div class="col-md-2 d-grid">
+    <button
+    class="btn btn-success">
+    <i class="bi bi-search"></i>
+        Search
+    </button>
+    </div>
+    <div class="col-md-2 d-grid">
+    <a
+    href="/all_bookings"
+    class="btn btn-outline-secondary">
+    Show All
+    </a>
+    </div>
+    </div>
+</form>
+</div>
+</div>
+<div class="card shadow-sm border-0 rounded-4">
+<div class="card-body">
+<div class="table-responsive">
+<table class="table table-hover align-middle">
+<thead class="table-success">
+<tr>
+<th>ID</th>
+<th>User</th>
+<th>Trek</th>
+<th>Date</th>
+<th>Seats</th>
+<th>Booking Status</th>
+<th>Payment</th>
+</tr>
+</thead>
+<tbody>
+{% for booking in bookings %}
+<tr>
+<td>
+{{ booking.booking_id }}
+</td>
+<td>
+{{ booking.user.name }}
+</td>
+<td>
+{{ booking.trek.trek_name }}
+</td>
+<td>
+{{ booking.booking_date.strftime('%d-%m-%Y') }}
+</td>
+<td>
+{{ booking.seats_booked }}
+</td>
+<td>
+{% if booking.booking_status=="Confirmed" %}
+<span class="badge bg-success">
+Confirmed
+</span>
+{% elif booking.booking_status=="Cancelled" %}
+<span class="badge bg-danger">
+Cancelled
+</span>
+{% else %}
+<span class="badge bg-warning text-dark">
+Pending
+</span>
+{% endif %}
+</td>
+<td>
+{% if booking.payment_status=="paid" %}
+<span class="badge bg-success">
+Paid
+</span>
+{% else %}
+<span class="badge bg-warning text-dark">
+Pending
+</span>
+{% endif %}
+</td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+</div>
+</div>
+{% endblock %}
