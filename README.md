@@ -163,21 +163,27 @@ http://127.0.0.1:5000
 ## 📸 Screens
 
 ![Login Page](static/screenshots/login%20page.png)
-*Login Page*
+<h2 style="text-align: center;">Login Page</h2>
+
+---
 
 ![Registration Page](static/screenshots/registration%20page.png)
-*Registration Page*
+<h2 style="text-align: center;">Registration Page</h2>
+
+---
 
 ![Admin Dashboard](static/screenshots/admin%20dashboard.png)
-*Admin Dashboard*
+<h2 style="text-align: center;">Admin Dashboard</h2>
+
+---
 
 ![Staff Dashboard](static/screenshots/staff%20dashboard.png)
-*Staff Dashboard*
+<h2 style="text-align: center;">Staff Dashboard</h2>
+
+---
 
 ![Trekker Dashboard](static/screenshots/trekker%20dashboard.png)
-*Trekker Dashboard*
-
-
+<h2 style="text-align: center;">Trekker Dashboard</h2>
 
 ---
 
