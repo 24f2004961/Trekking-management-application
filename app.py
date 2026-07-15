@@ -571,16 +571,39 @@ def participants(trek_id):
     if session["role"] != "staff":
         return "Access Denied"
     trek = Trek.query.get(trek_id)
-    # Security check
+    if not trek:
+        return "Trek Not Found"
     if trek.staff_id != session["user_id"]:
         return "You are not assigned to this trek."
-    bookings = Booking.query.filter_by(
-        trek_id=trek_id
-    ).all()
+    search = request.args.get("search", "")
+    query = Booking.query.filter(
+        Booking.trek_id == trek_id,
+        Booking.booking_status == "Confirmed"
+    )
+    if search:
+        query = query.join(User).filter(
+            (User.name.ilike(f"%{search}%")) |
+            (User.email.ilike(f"%{search}%")) |
+            (User.phone.ilike(f"%{search}%"))
+        )
+    bookings = query.all()
+    total_participants = len(bookings)
+    paid_count = sum(
+        1 for booking in bookings
+        if booking.payment_status == "Paid"
+    )
+    pending_payment = sum(
+        1 for booking in bookings
+        if booking.payment_status == "Pending"
+    )
     return render_template(
         "participants.html",
         trek=trek,
-        bookings=bookings
+        bookings=bookings,
+        search=search,
+        total_participants=total_participants,
+        paid_count=paid_count,
+        pending_payment=pending_payment
     )
 
 # Route to update trek status.
