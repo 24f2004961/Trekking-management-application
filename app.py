@@ -25,7 +25,22 @@ db.init_app(app)
 # Create Tables Automatically
 with app.app_context():
     db.create_all()
+    with app.app_context():
+    db.create_all()
+    admin = User.query.filter_by(email="admin@trek.com").first()
 
+    if admin is None:
+        admin = User(
+            name="Administrator",
+            phone="9528323072",
+            email="sheikhasjad59@gmail.com",
+            password="Lameshit@59",
+            role="admin",
+            status="active"
+        )
+
+        db.session.add(admin)
+        db.session.commit()
 # home page route
 @app.route("/")
 def home():
