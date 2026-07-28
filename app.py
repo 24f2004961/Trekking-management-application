@@ -25,9 +25,9 @@ db.init_app(app)
 # Create Tables Automatically
 with app.app_context():
     db.create_all()
-    with app.app_context():
-    db.create_all()
-    admin = User.query.filter_by(email="admin@trek.com").first()
+
+    # Create default admin if it doesn't exist
+    admin = User.query.filter_by(email="sheikhasjad59@gmail.com").first()
 
     if admin is None:
         admin = User(
